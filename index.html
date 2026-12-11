@@ -2791,7 +2791,7 @@ var t0=Date.now();
 var timer=setInterval(function(){var el=(Date.now()-t0)/1800;if(el>=1){setProgress(100);clearInterval(timer);}else setProgress(Math.round((1-Math.pow(1-el,2))*100));},50);
 setProgress(0);
 function dismiss(){if(dismissed)return;dismissed=true;window.__xzSplashPending=false;clearInterval(timer);setProgress(100);splash.classList.add('xz-fade');setTimeout(function(){splash.style.display='none';},520);}
-enterBtn.addEventListener('click',dismiss);
+enterBtn.addEventListener('click',dismiss);splash.addEventListener('click',dismiss);
 if(enterBtn2)enterBtn2.addEventListener('click',dismiss);
 }catch(e){try{window.__xzSplashPending=false;var s=document.getElementById('xzSplash');if(s)s.style.display='none';}catch(_){}}})();
 </script>
@@ -3346,9 +3346,9 @@ window.addEventListener('error',function(e){if(!window.__bootErr)window.__bootEr
 (function(){
 var l=document.getElementById('lockScreen'),h=document.getElementById('unlockHint'),e=document.getElementById('lockTime');
 try{var d=new Date();if(e)e.textContent=d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes()}catch(x){}
-function fail(){window.__showFail=fail;if(window.__appReady)return;if(l){l.classList.remove('booting');l.dataset.failed='1'}if(h)h.textContent='加载失败[r8]'+(window.__bootErr?'：'+String(window.__bootErr).slice(0,80):'，请检查文件是否完整')+(h.dataset.warn||'')}
+function fail(){window.__showFail=fail;if(window.__appReady)return;if(l){l.classList.remove('booting');l.dataset.failed='1'}if(h)h.textContent='加载失败[r8]'+(window.__bootErr?'：'+String(window.__bootErr).slice(0,80):'，请检查文件是否完整')+(h.dataset.warn||'')};var sh=document.querySelector('.lock-swipe-hint');if(sh)sh.textContent='加载失败，请重新打开页面'+(window.__bootErr?'：'+String(window.__bootErr).slice(0,60):'')
 window.__showFail=fail;window.__showWarn=function(){var er=window.__errs&&window.__errs[0];if(h&&er)h.dataset.warn=' ⚠'+window.__errs.length+'处 L'+er.l+' '+String(er.m).slice(0,70)};setTimeout(fail,30000);
-var iv=setInterval(function(){if(window.__appReady){clearInterval(iv);if(l){l.classList.remove('booting');delete l.dataset.failed}if(h)h.textContent='点击任意位置进入'+(h.dataset.warn||'')}},250);
+var lockTapPending=false;if(l){l.addEventListener('click',function(e){if(window.__appReady)return;if(l.classList.contains('hidden'))return;if(e.target&&e.target.closest&&e.target.closest('#pinEntry,.lock-round'))return;lockTapPending=true;var sh=document.querySelector('.lock-swipe-hint');if(sh)sh.textContent='正在载入，请稍候…';},true);}var iv=setInterval(function(){if(window.__appReady){clearInterval(iv);if(l){l.classList.remove('booting');delete l.dataset.failed}if(h)h.textContent='点击任意位置进入'+(h.dataset.warn||'');if(lockTapPending){lockTapPending=false;var sh2=document.querySelector('.lock-swipe-hint');if(sh2)sh2.textContent='点击进入';try{l.click()}catch(_){}}}},250);
 })();
 function initIDB(){
 return new Promise(function(resolve,reject){
