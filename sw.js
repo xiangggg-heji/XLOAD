@@ -2,8 +2,9 @@
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
  * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
  * v12：导航缓存先校验外壳完整（含 window.__appReady=1），坏的缓存直接丢弃走网络；
- * 安装成功后立即 skipWaiting 接管，避免旧坏缓存一直占着不放。 */
-const VERSION='v12';
+ * 安装成功后立即 skipWaiting 接管，避免旧坏缓存一直占着不放。
+ * v13：安装时 index.html 拉取失败会重试 3 次（手机网络不稳导致 1.48MB 拉取失败时，旧版会整个安装失败、旧 SW 永远不换）。 */
+const VERSION='v13';
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const KEEP=[CACHE,RUNTIME];
@@ -22,8 +23,9 @@ self.addEventListener('install',event=>{
 event.waitUntil((async()=>{
 try{
 const cache=await caches.open(CACHE);
-const res=await fetch('./index.html',{cache:'reload'});
-if(!res.ok)throw new Error('index.html 预缓存失败');
+let res=null,lastErr=null;
+for(let a=0;a<3&&!res;a++){try{const r=await fetch('./index.html',{cache:'reload'});if(r&&r.ok)res=r;else lastErr=new Error('index.html 预缓存失败');}catch(e){lastErr=e;if(a<2)await new Promise(r=>setTimeout(r,800));}}
+if(!res)throw lastErr||new Error('index.html 预缓存失败');
 await cache.put('./index.html',res.clone());
 await cache.put('./',res);
 for(const f of CORE.slice(1).concat(ASSETS)){try{await cache.add(new Request(f,{cache:'reload'}))}catch(_){}}   // 单个资源失败不影响整体安装
