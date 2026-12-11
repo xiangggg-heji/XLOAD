@@ -3326,21 +3326,52 @@ if(enterBtn2)enterBtn2.addEventListener('click',dismiss);
 /* 存储层：优先用 IndexedDB（大容量）；失败或超时自动退回 localStorage。网址加 ?ls=1 可强制使用 localStorage */
 (function(){
 var started=false,real=null;
+/* [r9] 自愈：本地缓存 / Service Worker 里的页面副本残缺时，清掉「页面缓存」后重新载入（不碰 IndexedDB / localStorage 里的任何用户数据） */
+window.__selfHeal=function(why,manual){
+try{
+var KEY='l_heal_ts',now=Date.now(),last=0;
+try{last=+(sessionStorage.getItem(KEY)||0)}catch(e){}
+if(!manual&&last&&now-last<600000)return false; /* 自动修复：同一标签页 10 分钟内只做一次，避免死循环 */
+try{sessionStorage.setItem(KEY,String(now))}catch(e){}
+var jobs=[];
+try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}
+try{if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
+var gone=false;
+function go(){if(gone)return;gone=true;try{var q=location.search.replace(/([?&])_r=\d+&?/,'$1').replace(/[?&]$/,'');location.replace(location.pathname+q+(q?'&':'?')+'_r='+now+location.hash)}catch(e){location.reload()}}
+Promise.all(jobs).then(go,go);setTimeout(go,3000);
+return true;
+}catch(e){return false}
+};
 try{real=window.localStorage}catch(e){}
 function memShim(){var m=new Map();return{getItem:function(k){return m.has(k)?m.get(k):null},setItem:function(k,v){m.set(String(k),String(v))},removeItem:function(k){m.delete(k)},clear:function(){m.clear()},key:function(i){var a=Array.from(m.keys());return i<a.length?a[i]:null},get length(){return m.size}}}
 function start(shim){
 if(started)return;started=true;
 window.LSX=shim||real||memShim();
-try{var src=document.getElementById('mainApp').textContent;if(src.indexOf('window.__appReady=1')<0){window.__bootErr='文件不完整：只读到'+Math.round(src.length/1024)+'KB，请重新导入完整的 index.html';if(window.__showFail)window.__showFail()}else{var synErr=null;try{new Function(src)}catch(e){synErr=e}if(synErr){window.__bootErr='语法错误：'+String(synErr.message||synErr);if(window.__showFail)window.__showFail()}else{var s=document.createElement('script');s.textContent=src;document.body.append(s)}}}catch(e){window.__bootErr=String(e&&e.message||e)}
+function __runMain(src){var s=document.createElement('script');s.textContent=src;document.body.append(s)}
+function __recover(why){
+/* 本页副本里的主程序残缺 / 有语法错误：先在线重新抓一份完整的（绕过 Service Worker 与 HTTP 缓存）直接运行；抓不到再清缓存重载 */
+function giveUp(){window.__bootErr=why;if(!(window.__selfHeal&&window.__selfHeal(why))){if(window.__showFail)window.__showFail()}}
+try{
+fetch(location.pathname+(location.search?location.search+'&':'?')+'_r='+Date.now(),{cache:'reload'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
+var tag='<scr'+'ipt type="text/plain" id="mainApp">',a=h.indexOf(tag),b=a<0?-1:h.indexOf('</'+'script>',a);
+var src=(a>=0&&b>a)?h.slice(a+tag.length,b):'';
+if(src.indexOf('window.__appReady=1')<0)throw 0;
+new Function(src);
+window.__bootErr=null;__runMain(src);
+}).catch(giveUp);
+}catch(e){giveUp()}
+}
+try{var src=document.getElementById('mainApp').textContent;if(src.indexOf('window.__appReady=1')<0){__recover('文件不完整：只读到'+Math.round(src.length/1024)+'KB')}else{var synErr=null;try{new Function(src)}catch(e){synErr=e}if(synErr){__recover('语法错误：'+String(synErr.message||synErr))}else{__runMain(src)}}}catch(e){window.__bootErr=String(e&&e.message||e)}
 var l=document.getElementById('lockScreen');if(l&&window.__appReady)l.classList.remove('booting');
 }
 window.addEventListener('error',function(e){if(!window.__bootErr)window.__bootErr=(e.message||'error')+(window.__s?' @L'+window.__s:'');if(!window.__appReady&&window.__showFail)window.__showFail()});
 (function(){
 var l=document.getElementById('lockScreen'),h=document.getElementById('unlockHint'),e=document.getElementById('lockTime');
 try{var d=new Date();if(e)e.textContent=d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes()}catch(x){}
-function fail(){window.__showFail=fail;if(window.__appReady)return;if(l){l.classList.remove('booting');l.dataset.failed='1'}if(h)h.textContent='加载失败[r8]'+(window.__bootErr?'：'+String(window.__bootErr).slice(0,80):'，请检查文件是否完整')+(h.dataset.warn||'')}
+function addRetry(){if(!l||document.getElementById('bootRetry'))return;var b=document.createElement('button');b.id='bootRetry';b.type='button';b.textContent='清除缓存并重新载入';b.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);transform:translateX(-50%);z-index:60;padding:11px 22px;border:0;border-radius:22px;background:rgba(255,255,255,.92);color:#333;font-size:15px;-webkit-tap-highlight-color:transparent';b.addEventListener('click',function(e){e.stopPropagation();if(window.__selfHeal)window.__selfHeal('manual',true)});l.appendChild(b)}
+function fail(){window.__showFail=fail;if(window.__appReady)return;if(l){l.classList.remove('booting');l.dataset.failed='1'}if(h)h.textContent='加载失败[r9]'+(window.__bootErr?'：'+String(window.__bootErr).slice(0,80):'：加载较慢或页面缓存异常，可点下方按钮重试')+(h.dataset.warn||'');addRetry()}
 window.__showFail=fail;window.__showWarn=function(){var er=window.__errs&&window.__errs[0];if(h&&er)h.dataset.warn=' ⚠'+window.__errs.length+'处 L'+er.l+' '+String(er.m).slice(0,70)};setTimeout(fail,30000);
-var iv=setInterval(function(){if(window.__appReady){clearInterval(iv);if(l){l.classList.remove('booting');delete l.dataset.failed}if(h)h.textContent='点击任意位置进入'+(h.dataset.warn||'')}},250);
+var iv=setInterval(function(){if(window.__appReady){clearInterval(iv);if(l){l.classList.remove('booting');delete l.dataset.failed}var __rb=document.getElementById('bootRetry');if(__rb&&__rb.parentNode)__rb.parentNode.removeChild(__rb);if(h)h.textContent='点击任意位置进入'+(h.dataset.warn||'')}},250);
 })();
 function initIDB(){
 return new Promise(function(resolve,reject){
@@ -17226,8 +17257,10 @@ if(m.id==='msgMenu')follow(m);
     /* 背后网页不可点击、不可聚焦（inert），关闭时精确还原 */
     var kids = document.body.children;
     for (var i = 0; i < kids.length; i++) {
-      var el = kids[i];
-      if (el !== ov && !el.hasAttribute('inert')) { el.setAttribute('inert', ''); el.setAttribute('aria-hidden', 'true'); state.inerted.push({ el: el, aria: el.getAttribute('aria-hidden') }); }
+      var el = kids[i], tg = el.tagName;
+      if (el === ov || tg === 'SCRIPT' || tg === 'STYLE' || tg === 'LINK' || tg === 'NOSCRIPT' || el.hasAttribute('inert')) continue;
+      state.inerted.push({ el: el, aria: el.getAttribute('aria-hidden') }); /* 必须先记录原值，再改属性（之前的写法记到的永远是 'true'，导致关闭公告后整页残留 aria-hidden） */
+      el.setAttribute('inert', ''); el.setAttribute('aria-hidden', 'true');
     }
 
     var card = ov.querySelector('.nb-card');
@@ -17305,18 +17338,30 @@ if(m.id==='msgMenu')follow(m);
   }
 
   function confirmRead() {
-    if (!state.review) setStored(NB_VERSION);   /* 只写入公告自己的阅读版本；复习模式不写入 */
-    if (state.timer) { clearTimeout(state.timer); state.timer = null; }
-    document.removeEventListener('keydown', state.keyHandler, true);
-    document.removeEventListener('focusin', state.focusHandler, true);
-    state.inerted.forEach(function (o) { o.el.removeAttribute('inert'); if (o.aria === null) o.el.removeAttribute('aria-hidden'); else o.el.setAttribute('aria-hidden', o.aria); });
+    try { if (!state.review) setStored(NB_VERSION); } catch (e) {}   /* 只写入公告自己的阅读版本；复习模式不写入 */
+    try { if (state.timer) { clearTimeout(state.timer); state.timer = null; } } catch (e) {}
+    try { document.removeEventListener('keydown', state.keyHandler, true); } catch (e) {}
+    try { document.removeEventListener('focusin', state.focusHandler, true); } catch (e) {}
+    try {
+      state.inerted.forEach(function (o) {
+        try { o.el.removeAttribute('inert'); if (o.aria === null) o.el.removeAttribute('aria-hidden'); else o.el.setAttribute('aria-hidden', o.aria); } catch (e) {}
+      });
+    } catch (e) {}
     state.inerted = [];
-    if (state.overlay && state.overlay.parentNode) state.overlay.parentNode.removeChild(state.overlay);
+    try { if (state.overlay && state.overlay.parentNode) state.overlay.parentNode.removeChild(state.overlay); } catch (e) {}
     state.overlay = null;
-    unlockPage();
+    try { unlockPage(); } catch (e) {}
   }
 
-  function init() { if (getStored() === NB_VERSION) return; if (window.__xzSplashPending) { var t = setInterval(function () { if (!window.__xzSplashPending) { clearInterval(t); if (getStored() !== NB_VERSION) open(false); } }, 300); return; } open(false); }
+  function init() {
+    if (getStored() === NB_VERSION) return;
+    var n = 0;
+    (function wait() {
+      if (getStored() === NB_VERSION || state.overlay) return;
+      if (window.__xzSplashPending || !window.__appReady) { if (++n < 1500) setTimeout(wait, 300); return; } /* 开屏点掉、主程序就绪后才弹出公告 */
+      open(false);
+    })();
+  }
 
   /* 设置页置顶入口：随时重新阅读（可直接关闭，不倒计时，不改写阅读记录） */
   window.NBAnnounce = { review: function () { open(true); } };
