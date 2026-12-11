@@ -314,26 +314,13 @@ button{cursor:pointer}
 
 /* ===== 锁屏 ===== */
 /* ---- iOS 风格锁屏（v9，只改锁屏） ---- */
-#lockScreen{position:fixed;inset:0;z-index:50;background:var(--lockwall,var(--wallpaper)) center/cover;display:flex;flex-direction:column;color:#fff;text-align:center;padding:0;cursor:pointer}
-#lockScreen:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.52) 0%,rgba(0,0,0,.3) 22%,rgba(0,0,0,.1) 40%,rgba(0,0,0,0) 55%,rgba(0,0,0,0) 70%,rgba(0,0,0,.45) 100%)!important;display:block!important;pointer-events:none}
-.lock-content{position:relative;z-index:1;pointer-events:none;width:100%;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 10px)}
+.lock-screen{position:fixed;inset:0;z-index:50;background:var(--lockwall,var(--wallpaper)) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;text-align:center;padding:30px;cursor:pointer}
+.lock-screen:before{content:"";position:absolute;inset:0;background:linear-gradient(#14111b40,#14111b22 45%,#17131d70)}
+.lock-content{position:relative;z-index:1;pointer-events:none}
 .lock-content button,.lock-content input{pointer-events:auto}
-.lock-status{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 8px rgba(0,0,0,.45)}
-.lock-status .ls-left{display:flex;align-items:center;gap:5px}
-.lock-status .ls-right{display:flex;align-items:center;gap:5px}
-.lock-status svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
-.lock-date{font-size:19px;font-weight:600;color:#fff;margin-top:30px;text-shadow:0 1px 3px rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.45)}
-.lock-time{font-size:92px;font-weight:800;letter-spacing:-2px;line-height:1.08;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65),0 3px 12px rgba(0,0,0,.5),0 0 28px rgba(0,0,0,.35)}
-.lock-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding:0 16px}
-.lock-round{pointer-events:auto;width:52px;height:52px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(40,40,50,.42);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.lock-round:active{background:rgba(255,255,255,.45)}
-.lock-round.on{background:#fff;color:#111}
-.lock-round svg{display:block}
-.lock-name{font-size:15px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 10px rgba(0,0,0,.4)}
-.lock-home{margin-top:16px;text-align:center;pointer-events:auto;cursor:pointer}
-.lock-swipe-hint{font-size:11px;color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(0,0,0,.7);margin-bottom:8px}
-.lock-bar{width:134px;height:5px;border-radius:3px;background:#fff;margin:0 auto;opacity:.95}
-.lock-torch{position:absolute;inset:0;background:#fff;z-index:3;pointer-events:none}
+.lock-time{font-size:58px;font-weight:200;letter-spacing:-3px}
+.lock-date{font-size:15px;margin-bottom:25px}
+.lock-hint{margin-top:25px;padding:12px 22px;border-radius:24px;background:#ffffff30;backdrop-filter:blur(12px);touch-action:manipulation}
 .pin-panel{position:fixed;inset:0;z-index:2;pointer-events:auto;background:#211e26e8;backdrop-filter:blur(20px);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .pin-title{font-size:15px;color:white;margin-bottom:18px}
 .pin-panel button{border:0;border-radius:14px;padding:11px 28px;background:#ffffff30;color:white}
@@ -1453,7 +1440,7 @@ button{cursor:pointer}
 .wbn-txt{font-size:14px;margin-top:5px;line-height:1.45;overflow-wrap:anywhere}
 .wbn-th{width:58px;max-height:58px;overflow:hidden;background:#f7f7f8;border-radius:6px;padding:4px 5px;font-size:10px;line-height:1.3;color:#777;flex:none;word-break:break-all}
 /* ===== 开屏稳定 ===== */
-.lock-screen.booting{background:#eef0f4 !important}
+.lock-screen.booting{background:#e6ded9 !important}
 .lock-screen.booting .lock-content{visibility:hidden}
 /* ===== 多图 / 灯箱 / 轮播 ===== */
 .mi-wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
@@ -2784,14 +2771,14 @@ var fill=document.getElementById('xzBarFill');
 var fill2=document.getElementById('xzBarFill2');
 var hint=document.getElementById('xzLoadHint');
 if(!splash||!enterBtn)return;
-window.__xzSplashPending=true;var __healedReload=false;try{__healedReload=sessionStorage.getItem('__xzHealed')==='1'}catch(_){}
+window.__xzSplashPending=true;
 var dismissed=false;
 function setProgress(p){p=Math.min(100,Math.max(0,p));if(fill)fill.style.transform='scaleX('+(p/100)+')';if(fill2)fill2.style.transform='scaleX('+(p/100)+')';if(hint)hint.textContent='✦ Loading... '+Math.round(p)+'% ✦';}
 var t0=Date.now();
 var timer=setInterval(function(){var el=(Date.now()-t0)/1800;if(el>=1){setProgress(100);clearInterval(timer);}else setProgress(Math.round((1-Math.pow(1-el,2))*100));},50);
 setProgress(0);
 function dismiss(){if(dismissed)return;dismissed=true;window.__xzSplashPending=false;clearInterval(timer);setProgress(100);splash.classList.add('xz-fade');setTimeout(function(){splash.style.display='none';},520);}
-if(__healedReload){setProgress(100);setTimeout(dismiss,400);}enterBtn.addEventListener('click',dismiss);splash.addEventListener('click',dismiss);
+enterBtn.addEventListener('click',dismiss);splash.addEventListener('click',dismiss);
 if(enterBtn2)enterBtn2.addEventListener('click',dismiss);
 }catch(e){try{window.__xzSplashPending=false;var s=document.getElementById('xzSplash');if(s)s.style.display='none';}catch(_){}}})();
 </script>
@@ -3263,16 +3250,9 @@ if(enterBtn2)enterBtn2.addEventListener('click',dismiss);
 <!-- 锁屏 -->
 <section id="lockScreen" class="lock-screen booting">
 <div class="lock-content">
-<div class="lock-status"><span class="ls-left"><span>遠傳電信</span><span>🔕</span></span><span class="ls-right"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#fff"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#fff"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="#fff"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="#fff" opacity=".45"/></svg><svg width="16" height="11" viewBox="0 0 16 12"><path d="M8 10.6 5.4 8a3.7 3.7 0 0 1 5.2 0L8 10.6zM3.2 5.8a6.8 6.8 0 0 1 9.6 0L11.4 7a4.9 4.9 0 0 0-6.8 0L3.2 5.8zM.6 3.4a10 10 0 0 1 14.8 0L14 4.6a8.1 8.1 0 0 0-12 0L.6 3.4z" fill="#fff"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="12" height="8" rx="2" fill="#7ee787"/><path d="M23 4v4a2.2 2.2 0 0 0 0-4z" fill="#fff" fill-opacity=".5"/></svg></span></div>
-<div class="lock-date" id="lockDate">今天</div>
 <div class="lock-time" id="lockTime">9:41</div>
-<div class="lock-bottom">
-<button id="lockTorch" class="lock-round" aria-label="手电筒"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6v3H9z"/><path d="M10 5h4l1 4H9l1-4z"/><path d="M9.5 9h5l-.8 11a1.5 1.5 0 0 1-1.5 1.3h-.4A1.5 1.5 0 0 1 10.3 20L9.5 9z"/></svg></button>
-<div class="lock-name" id="lockPetName">♥ Load ♥</div>
-<button id="lockCamera" class="lock-round" aria-label="相机"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
-</div>
-<div class="lock-home" id="lockHome"><div class="lock-swipe-hint">点击进入</div><div class="lock-bar"></div></div>
-<div id="lockTorchOv" class="lock-torch hidden"></div>
+<div class="lock-date" id="lockDate">今天</div>
+<div class="lock-hint" id="unlockHint">点击任意位置进入</div>
 <div id="pinEntry" class="pin-panel hidden">
 <div class="pin-title">输入密码</div>
 <div class="pin-dots" id="pinDots"></div>
@@ -3337,18 +3317,18 @@ var started=false,real=null;
 try{real=window.localStorage}catch(e){}
 function memShim(){var m=new Map();return{getItem:function(k){return m.has(k)?m.get(k):null},setItem:function(k,v){m.set(String(k),String(v))},removeItem:function(k){m.delete(k)},clear:function(){m.clear()},key:function(i){var a=Array.from(m.keys());return i<a.length?a[i]:null},get length(){return m.size}}}
 function start(shim){
-if(started)return;started=true;window.__lsxStarted=1;window.__lsxStartTime=Date.now();
+if(started)return;started=true;
 window.LSX=shim||real||memShim();
-try{var src=document.getElementById('mainApp').textContent;if(src.indexOf('window.__appReady=1')<0){window.__bootErr='文件不完整：只读到'+Math.round(src.length/1024)+'KB，请重新导入完整的 index.html';try{var __healed=0;try{__healed=sessionStorage.getItem('__xzHealed')==='1'}catch(_){}if(!__healed){window.__xzHealTried=true;try{sessionStorage.setItem('__xzHealed','1')}catch(_){}var __lh=document.getElementById('lockScreen');if(__lh)__lh.classList.remove('booting');var __sh=document.querySelector('.lock-swipe-hint');if(__sh)__sh.textContent='检测到旧缓存损坏，正在清理后重新打开…';var __go=false;function __goHealed(){if(__go)return;__go=true;var __u=location.pathname.split('?')[0]+'?healed='+Date.now();window.__xzHealGoUrl=__u;try{location.replace(__u)}catch(_){location.reload()}}var __jobs=[];try{if(window.caches){__jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}}catch(_){}try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){__jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){try{return r.unregister()}catch(_){return 0}}))}))}}catch(_){}Promise.all(__jobs.map(function(p){return p.catch(function(){})})).then(function(){setTimeout(__goHealed,300)});setTimeout(__goHealed,9000);return;}}catch(_){}if(window.__showFail)window.__showFail()}else{var synErr=null;try{new Function(src)}catch(e){synErr=e}if(synErr){window.__bootErr='语法错误：'+String(synErr.message||synErr);if(window.__showFail)window.__showFail()}else{var s=document.createElement('script');s.textContent=src;document.body.append(s)}}}catch(e){window.__bootErr=String(e&&e.message||e)}
+try{var src=document.getElementById('mainApp').textContent;if(src.indexOf('window.__appReady=1')<0){window.__bootErr='文件不完整：只读到'+Math.round(src.length/1024)+'KB，请重新导入完整的 index.html';if(window.__showFail)window.__showFail()}else{var synErr=null;try{new Function(src)}catch(e){synErr=e}if(synErr){window.__bootErr='语法错误：'+String(synErr.message||synErr);if(window.__showFail)window.__showFail()}else{var s=document.createElement('script');s.textContent=src;document.body.append(s)}}}catch(e){window.__bootErr=String(e&&e.message||e)}
 var l=document.getElementById('lockScreen');if(l&&window.__appReady)l.classList.remove('booting');
 }
 window.addEventListener('error',function(e){if(!window.__bootErr)window.__bootErr=(e.message||'error')+(window.__s?' @L'+window.__s:'');if(!window.__appReady&&window.__showFail)window.__showFail()});
 (function(){
-window.__pageT0=Date.now();var l=document.getElementById('lockScreen'),h=document.getElementById('unlockHint'),e=document.getElementById('lockTime');
+var l=document.getElementById('lockScreen'),h=document.getElementById('unlockHint'),e=document.getElementById('lockTime');
 try{var d=new Date();if(e)e.textContent=d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes()}catch(x){}
-function fail(){window.__showFail=fail;if(window.__appReady)return;var now=Date.now(),t0=window.__pageT0||now,st=window.__lsxStartTime||0;if(!window.__bootErr){var waitMore=!st?(now-t0<90000):(now-st<30000);if(waitMore){var sh0=document.querySelector('.lock-swipe-hint');if(sh0)sh0.textContent='正在载入，请稍候…';setTimeout(fail,8000);return;}}if(l){l.classList.remove('booting');l.dataset.failed='1'}if(h)h.textContent='加载失败[r8]'+(window.__bootErr?'：'+String(window.__bootErr).slice(0,80):'，请检查文件是否完整')+(h.dataset.warn||'');var sh=document.querySelector('.lock-swipe-hint');if(sh)sh.textContent='加载失败，请重新打开页面'+(window.__bootErr?'：'+String(window.__bootErr).slice(0,60):'')}
+function fail(){window.__showFail=fail;if(window.__appReady)return;if(l){l.classList.remove('booting');l.dataset.failed='1'}if(h)h.textContent='加载失败[r8]'+(window.__bootErr?'：'+String(window.__bootErr).slice(0,80):'，请检查文件是否完整')+(h.dataset.warn||'')}
 window.__showFail=fail;window.__showWarn=function(){var er=window.__errs&&window.__errs[0];if(h&&er)h.dataset.warn=' ⚠'+window.__errs.length+'处 L'+er.l+' '+String(er.m).slice(0,70)};setTimeout(fail,30000);
-var lockTapPending=false;if(l){l.addEventListener('click',function(e){if(l.dataset.failed==='1'&&!window.__bootErr){window.__lockReloadRequested=true;try{location.replace(location.pathname.split('?')[0]+'?healed='+Date.now())}catch(_){location.reload()}return;}if(window.__appReady)return;if(l.classList.contains('hidden'))return;if(e.target&&e.target.closest&&e.target.closest('#pinEntry,.lock-round'))return;lockTapPending=true;var sh=document.querySelector('.lock-swipe-hint');if(sh)sh.textContent='正在载入，请稍候…';},true);}var iv=setInterval(function(){if(window.__appReady){clearInterval(iv);try{sessionStorage.removeItem('__xzHealed')}catch(_){}try{if(/[?&]healed=/.test(location.search))history.replaceState(null,'',location.pathname)}catch(_){}if(l){l.classList.remove('booting');delete l.dataset.failed}if(h)h.textContent='点击任意位置进入'+(h.dataset.warn||'');if(lockTapPending){lockTapPending=false;var sh2=document.querySelector('.lock-swipe-hint');if(sh2)sh2.textContent='点击进入';try{l.click()}catch(_){}}}},250);
+var iv=setInterval(function(){if(window.__appReady){clearInterval(iv);if(l){l.classList.remove('booting');delete l.dataset.failed}if(h)h.textContent='点击任意位置进入'+(h.dataset.warn||'')}},250);
 })();
 function initIDB(){
 return new Promise(function(resolve,reject){
@@ -5076,80 +5056,16 @@ return(h>>>0).toString(16);
 }
 window.__s=1489;const hasPin=()=>!!ls('l_lock_pin_hash');
 function unlock(){$('lockScreen').classList.add('hidden')}
-/* ---- iOS 风格锁屏（v9，只改锁屏） ---- */
-function attemptUnlock(){
+
+try{$('lockScreen').addEventListener('click',e=>{
+if(e.target.closest('#pinEntry'))return;
 if(!$('pinEntry').classList.contains('hidden'))return;
 if(hasPin()){pinBuf='';renderDots2();$('pinEntry').classList.remove('hidden')}
 else unlock();
-}
-try{
-$('lockScreen').addEventListener('click',e=>{
-if(e.target.closest('#pinEntry,.lock-round'))return;
-attemptUnlock();
 });
-$('lockTorch').addEventListener('click',e=>{
-e.stopPropagation();
-const ov=$('lockTorchOv');
-const show=ov.classList.contains('hidden');
-ov.classList.toggle('hidden',!show);
-$('lockTorch').classList.toggle('on',show);
-});
-$('lockCamera').addEventListener('click',e=>{e.stopPropagation();unlock()});
 }catch(__e){__rep(__e,1491)}
 
-/* ---- 农历（1900-2099） ---- */
-const LUNAR_INFO=[0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
-0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
-0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
-0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
-0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
-0x06ca0,0x0b550,0x15355,0x04da0,0x0a5d0,0x14573,0x052d0,0x0a9a8,0x0e950,0x06aa0,
-0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
-0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b5a0,0x195a6,
-0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
-0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
-0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
-0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
-0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
-0x05aa0,0x076a3,0x096d0,0x04bd7,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
-0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
-0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x05aa0,0x0aba6,
-0x0a520,0x0a930,0x0d954,0x05aa0,0x0ad50,0x0a9d0,0x0a4d0,0x0d4d4,0x0d250,0x0d520,
-0x0d6a0,0x0b540,0x0b5a0,0x0a4d0,0x0a570,0x0a4d0,0x0a4b0,0x0a4d0,0x0a570,0x0a4d0];
-function lunarLeapMonth(y){return LUNAR_INFO[y-1900]&0xf}
-function lunarLeapDays(y){const lm=lunarLeapMonth(y);return lm?((LUNAR_INFO[y-1900]&0x10000)?30:29):0}
-function lunarMonthDays(y,m){return (LUNAR_INFO[y-1900]&(0x10000>>m))?30:29}
-function lunarYearDays(y){let s=348;for(let i=0x8000;i>0x8;i>>=1)s+=(LUNAR_INFO[y-1900]&i)?1:0;return s+lunarLeapDays(y)}
-function solarToLunar(d){
-let off=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1900,0,31))/86400000);
-let y=1900,days;
-while(true){days=lunarYearDays(y);if(off<days)break;off-=days;y++}
-const leap=lunarLeapMonth(y);let isLeap=false,m=1;
-while(true){
-days=isLeap?lunarLeapDays(y):lunarMonthDays(y,m);
-if(off<days)break;
-off-=days;
-if(leap&&m===leap&&!isLeap)isLeap=true;else m++;
-}
-return {year:y,month:m,day:off+1,isLeap};
-}
-function lunarText(d){
-try{
-const L=solarToLunar(d);
-const stems=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
-const branches=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
-const gz=stems[(L.year-4)%10]+branches[(L.year-4)%12];
-const months=['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','腊月'];
-const days=['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
-return gz+'年'+(L.isLeap?'闰':'')+months[L.month-1]+days[L.day-1];
-}catch(_){return ''}
-}
-
-try{
-const _lkName=$('lockPetName');
-if(_lkName){try{_lkName.textContent='♥ '+petName()+' ♥'}catch(_){}}
-}catch(_){}
-window.__s=1497;let pinBuf='';
+ window.__s=1497;let pinBuf='';
 window.__s=1498;const pinLen=()=>Number(ls('l_lock_pin_len'))||4;
 function renderDots2(){
 const n=pinLen();
@@ -5214,8 +5130,7 @@ const t=d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
 const full=d.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'});
 $('clock').textContent=t;
 $('lockTime').textContent=t;
-$('lockDate').textContent=full+' · '+lunarText(d);
-try{const _pn=$('lockPetName');if(_pn)_pn.textContent='♥ '+petName()+' ♥'}catch(_){}
+$('lockDate').textContent=full;
 $('homeDate').textContent=full;
 $('chatDate').textContent=d.toLocaleDateString('zh-CN',{month:'long',day:'numeric'});
 }
