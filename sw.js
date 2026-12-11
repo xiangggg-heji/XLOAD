@@ -1,7 +1,9 @@
 
 /* L · Pocket Companion — Service Worker（离线优先 · 安全更新）
- * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。 */
-const VERSION='v11';
+ * 改了 sw.js 本身或想强制所有设备换新缓存时，把 VERSION 加 1 即可。
+ * v12：导航缓存先校验外壳完整（含 window.__appReady=1），坏的缓存直接丢弃走网络；
+ * 安装成功后立即 skipWaiting 接管，避免旧坏缓存一直占着不放。 */
+const VERSION='v12';
 const CACHE='l-companion-'+VERSION;          // 程序外壳（随版本更换）
 const RUNTIME='l-companion-runtime';         // 运行时资源（图片、字体等，跨版本保留）
 const KEEP=[CACHE,RUNTIME];
@@ -25,11 +27,12 @@ if(!res.ok)throw new Error('index.html 预缓存失败');
 await cache.put('./index.html',res.clone());
 await cache.put('./',res);
 for(const f of CORE.slice(1).concat(ASSETS)){try{await cache.add(new Request(f,{cache:'reload'}))}catch(_){}}   // 单个资源失败不影响整体安装
+self.skipWaiting();   // v12：新版装好立即接管，坏缓存不等人
 }catch(err){
 try{await caches.delete(CACHE)}catch(_){}
 throw err; // 安装失败 → 浏览器继续使用旧版 Service Worker，不影响现有使用
 }
-/* 不主动 skipWaiting：新版本等 APP 完全关闭后下次启动才接管，避免使用中途被换版本 */
+/* v12 已改为安装成功后立即 skipWaiting（见上）；旧版等完全关闭才接管的做法会让坏缓存一直占着 */
 })());
 });
 
@@ -65,9 +68,13 @@ event.respondWith(handleAsset(event,req,sameOrigin));
 const isCore=url=>CORE.concat(ASSETS).some(f=>new URL(f,self.location).href===url)||url===new URL('./',self.location).href;
 
 /* 打开页面：外壳优先读缓存，同时后台检查更新 */
+/* v12：缓存的外壳必须含主程序标记才算有效，否则是坏缓存，不能提供 */
+async function shellOK(res){if(!res)return null;try{const t=await res.clone().text();return t.indexOf('window.__appReady=1')>=0?res:null;}catch(_){return null;}}
 async function handleNavigate(event){
-const cached=(await caches.match('./index.html'))||(await caches.match('./'));
+const cached=(await shellOK(await caches.match('./index.html')))||(await shellOK(await caches.match('./')));
 if(cached){event.waitUntil(updateShell());return cached}
+/* 缓存的外壳损坏时删掉它，走网络拿新的，别再继续提供坏文件 */
+try{const keys=await caches.keys();for(const k of keys){const c=await caches.open(k);for(const u of ['./index.html','./']){const r=await c.match(u);if(r&&!(await shellOK(r)))await c.delete(u);}}}catch(_){}
 try{
 const res=await fetch(event.request);
 if(res&&res.ok)event.waitUntil(updateShell());
